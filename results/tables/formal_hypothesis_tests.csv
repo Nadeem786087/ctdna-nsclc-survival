@@ -1,0 +1,7 @@
+Metric,Value
+Tier 1 Clinical OOF C-Index (95% CI),0.6443 (0.6238 - 0.6671)
+Tier 2 ctDNA-Only OOF C-Index (95% CI),0.6567 (0.6293 - 0.6813)
+Tier 3 Integrated OOF C-Index (95% CI),0.6960 (0.6740 - 0.7164)
+Delta C-Index (Tier 3 - Tier 1),+0.0516 (+0.0310 to +0.0712)
+Paired Bootstrap Hypothesis Test p-value,< 0.001
+12-Month Continuous NRI (Total),"61.24% (Events: +32.32%, Non-Events: +28.92%)"

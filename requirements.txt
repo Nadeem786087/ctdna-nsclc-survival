@@ -1,0 +1,13 @@
+﻿streamlit
+pandas
+numpy
+scipy
+scikit-learn
+scikit-survival
+lifelines
+shap
+matplotlib
+seaborn
+biopython
+requests
+tabulate

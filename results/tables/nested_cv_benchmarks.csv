@@ -1,0 +1,10 @@
+Feature_Tier,Model,Mean_C_Index,Std_C_Index,Mean_tdAUC,Integrated_Brier
+Tier 1: Clinical Baseline Only,CoxPH (L2 Ridge),0.6462,0.0122,0.7169,0.1574
+Tier 1: Clinical Baseline Only,Random Survival Forest,0.648,0.0111,0.7202,0.1568
+Tier 1: Clinical Baseline Only,Gradient Boosted Survival,0.6455,0.0121,0.7116,0.1584
+Tier 2: ctDNA Liquid Biopsy Only,CoxPH (L2 Ridge),0.6627,0.0155,0.7226,0.1523
+Tier 2: ctDNA Liquid Biopsy Only,Random Survival Forest,0.664,0.0253,0.7267,0.1528
+Tier 2: ctDNA Liquid Biopsy Only,Gradient Boosted Survival,0.6612,0.0252,0.7167,0.1536
+Tier 3: Integrated Clinical + ctDNA,CoxPH (L2 Ridge),0.6976,0.0179,0.778,0.1429
+Tier 3: Integrated Clinical + ctDNA,Random Survival Forest,0.6959,0.0258,0.773,0.1447
+Tier 3: Integrated Clinical + ctDNA,Gradient Boosted Survival,0.6973,0.0259,0.7749,0.1457

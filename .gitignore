@@ -1,0 +1,5 @@
+﻿data/raw/
+.vscode/
+__pycache__/
+*.pyc
+claude_handoff_package.zip

@@ -1,0 +1,1 @@
+patientId,sampleId_t1,AGE_AT_SEQ_REPORTED_YEARS_t1,max_vaf_t1,sampleId_t2,AGE_AT_SEQ_REPORTED_YEARS_t2,max_vaf_t2,lag_months,delta_vaf,kinetics_group,responder_binary,OS_MONTHS,OS_EVENT,HISTOLOGY,SEX,OS_LANDMARK_MONTHS
