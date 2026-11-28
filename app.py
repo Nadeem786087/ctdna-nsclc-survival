@@ -1,4 +1,4 @@
-"""
+﻿"""
 Research-use-only survival-risk explorer for advanced NSCLC (clinical + baseline plasma ctDNA).
 
 Synchronized with the manuscript model: SUCCESSFUL_CTDX_LUNG == True (N = 1,102; 606 deaths),
@@ -18,7 +18,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sksurv.linear_model import CoxPHSurvivalAnalysis
 from sksurv.util import Surv
 
-st.set_page_config(page_title="NSCLC ctDNA survival-risk explorer (research use only)", page_icon="🫁", layout="wide")
+st.set_page_config(page_title="NSCLC ctDNA survival-risk explorer (research use only)", page_icon="ðŸ«", layout="wide")
 
 NAVY, BLUE, CRIMSON, TEAL, COBALT, GREY = "#1B365D", "#0077B6", "#D62828", "#2A9D8F", "#0047AB", "#6B7280"
 DATA_PATH = "data/processed/msk_nsclc_baseline_ctdna.csv"
@@ -56,7 +56,7 @@ def ordinal(n: float) -> str:
 
 st.markdown("""
 <style>
-.block-container {padding-top: 1.4rem; max-width: 1250px;}
+.block-container {padding-top: 2.8rem; max-width: 1250px;}
 h1, h2, h3 {color: #1B365D;}
 .disclaimer {background:#FDF1F1; border:1px solid #F3C5C5; border-left:6px solid #D62828; border-radius:8px;
   padding:.75rem 1rem; margin:.4rem 0 1rem 0; color:#7A1616; font-size:.92rem;}
@@ -206,7 +206,7 @@ def kpi(label, value, sub, color, note="", top=BLUE):
 def landmark(m):
     p, c = at(S_pat, m), at(curves["all"], m)
     d = (p - c) * 100
-    return kpi(f"{m}-month survival from diagnosis", f"{p*100:.1f}%", f"{'▲' if d >= 0 else '▼'} {d:+.1f} pts vs cohort",
+    return kpi(f"{m}-month survival from diagnosis", f"{p*100:.1f}%", f"{'â–²' if d >= 0 else 'â–¼'} {d:+.1f} pts vs cohort",
                TEAL if d >= 0 else CRIMSON, f"Cohort mean {c*100:.1f}% (in-sample)")
 
 
@@ -310,3 +310,4 @@ with tab3:
 
 st.markdown('<div style="text-align:center;color:#94A3B8;font-size:.78rem;margin-top:1.2rem">Research use only. Not a medical device.</div>',
             unsafe_allow_html=True)
+
