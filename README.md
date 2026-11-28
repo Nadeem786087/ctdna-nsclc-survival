@@ -3,6 +3,9 @@
 > **Research Use Only — Not a medical device and not for clinical decision-making.**  
 > Retrospective cross-validated analysis of the public cBioPortal `nsclc_ctdx_msk_2022` cohort (**N = 1,102** QC-passed baseline plasma samples; **606 deaths**; Kaplan–Meier median OS **27.6 months**). Survival time (`OS_MONTHS`) is measured from **diagnosis** without left truncation.
 
+## Live Interactive Risk Explorer
+**Launch Cloud Calculator:** [https://streamlit.app](https://streamlit.app)
+
 ## Key Results (N = 1,102 QC-Passed Cohort)
 
 | Feature Set | 5-Fold C-Index (SD) | Uno IPCW C (36 mo) | Mean tdAUC (6–24 mo) | IBS | Scaled Brier vs. KM Null |
@@ -33,3 +36,4 @@ streamlit run app.py
 ```
 
 **Author:** Muhammad Nadeem (Bioinformatics Graduate, GCUF) | **License:** MIT (see `LICENSE`)
+
