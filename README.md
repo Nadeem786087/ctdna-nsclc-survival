@@ -1,26 +1,28 @@
-﻿# Clonal Hematopoiesis-Filtered Baseline ctDNA Dynamics for Survival Stratification in Metastatic NSCLC
+﻿# Incremental Prognostic Value of Baseline Plasma ctDNA Features Over Clinical Variables for Overall Survival in Advanced NSCLC
 
-[![Python 3.11](https://shields.io)](https://python.org)
-[![Survival ML](https://shields.io)](https://readthedocs.io)
-[![Streamlit App](https://shields.io)](https://streamlit.io)
+> **Research Use Only — Not a medical device and not for clinical decision-making.**  
+> Retrospective cross-validated analysis of the public cBioPortal `nsclc_ctdx_msk_2022` cohort (**N = 1,102** QC-passed baseline plasma samples; **606 deaths**; Kaplan–Meier median OS **27.6 months**). Survival time (`OS_MONTHS`) is measured from **diagnosis** without left truncation.
 
-## Overview
-End-to-end, leak-free translational computational oncology pipeline evaluating whether **Clonal Hematopoiesis (CHIP)-filtered baseline circulating tumor DNA (ctDNA)** features improve overall survival (OS) prediction beyond standard clinical variables in metastatic Non-Small Cell Lung Cancer (**mNSCLC**, `N = 1,119` MSK cohort).
+## Key Results (N = 1,102 QC-Passed Cohort)
 
-## Key Results (`N = 1,119` mNSCLC Patients, `613` Deaths)
+| Feature Set | 5-Fold C-Index (SD) | Uno IPCW C (36 mo) | Mean tdAUC (6–24 mo) | IBS | Scaled Brier vs. KM Null |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Tier 1: Clinical Baseline (5 features)** | `0.6520 (0.0329)` | `0.6350` | `0.7260` | `0.1860` | `10.5%` |
+| **Tier 2: ctDNA Only (7 features)** | `0.6636 (0.0106)` | `0.6509` | `0.7233` | `0.1824` | `12.2%` |
+| **Tier 3: Integrated Clinical + ctDNA** | **`0.7027 (0.0169)`** | **`0.6858`** | **`0.7858`** | **`0.1700`** | **`18.2%`** |
 
-| Feature Tier | Model | 5-Fold C-Index (SD) | Mean tdAUC (3–18m) | Integrated Brier Score |
-| :--- | :--- | :---: | :---: | :---: |
-| **Tier 1: Clinical Baseline Only** | CoxPH (L2 Ridge) | `0.6462 (0.0122)` | `0.7169` | `0.1574` |
-| **Tier 2: ctDNA Liquid Biopsy Only** | CoxPH (L2 Ridge) | `0.6627 (0.0155)` | `0.7226` | `0.1523` |
-| **Tier 3: Integrated Clinical + ctDNA** | **CoxPH (L2 Ridge)** | **`0.6976 (0.0179)`** | **`0.7780`** | **`0.1429`** |
-| **Tier 3: Integrated Clinical + ctDNA** | Random Survival Forest | `0.6959 (0.0258)` | `0.7730` | `0.1447` |
-| **Tier 3: Integrated Clinical + ctDNA** | Gradient Boosted Survival | `0.6973 (0.0259)` | `0.7749` | `0.1457` |
+- **10x5 Repeated CV Paired Gain:** **+0.0513 C-index** (`SD 0.0023`, range `0.0478–0.0557`).
+- **Patient-Level Bootstrap Gain (1,000 resamples):** **+0.0510** (`95% CI: +0.0324 to +0.0705`, empirical `p = 1/1001`).
+- **12-Month KM-Weighted Continuous NRI:** **65.0%** (`95% CI: 52.1% to 79.3%`; events `+39.7%`, non-events `+25.3%`).
+- **Treatment-Naive Subgroup (n = 711):** Out-of-fold C-index improves by **+0.0930** (`0.5727` -> `0.6657`).
+- **Geographic Hold-Out (Train MSK n=977, Test Sydney n=125):** Integrated C-index `0.6830` vs. Clinical `0.6582` (`Delta C = +0.025`, `95% CI: -0.024 to +0.074`).
+- **Unpenalized Multivariable Cox HRs:** ctDNA detected `HR = 2.57` (`p < 0.001`), log10 maxVAF `HR = 1.23` (`p = 0.009`), *KEAP1* `HR = 1.94` (`p = 0.001`), *EGFR* `HR = 0.72` (`p = 0.014`), squamous histology `HR = 1.75` (`p < 0.001`).
 
-- **Paired Bootstrap Hypothesis Test:** Gain of **+0.0516 C-index** (95% CI: `+0.0310` to `+0.0712`, **p < 0.001**).
-- **Risk Stratification:** Out-of-fold median risk grouping separates high- vs. low-risk patients with **Log-Rank p = 4.61e-27**.
-- **12-Month Reclassification:** Continuous NRI = **61.24%** (`+32.32%` events, `+28.92%` non-events).
-- **Independent Drivers:** Multivariable Cox regression identifies *KEAP1* (`HR = 1.17, p = 1.18e-4`), squamous histology (`HR = 1.65, p = 6.93e-4`), and *KRAS* (`HR = 1.09, p = 0.041`) as independent mortality risk factors.
+## Visual Summary
+
+| Out-of-Fold Survival Stratification (Figure 1) | Out-of-Fold Decision Curve & Calibration (Figure 2) |
+| :---: | :---: |
+| ![Figure 1](results/figures/fig1_kaplan_meier_stratification.png) | ![Figure 2](results/figures/fig4_dca_and_calibration.png) |
 
 ## Quickstart
 ```bash
@@ -29,3 +31,5 @@ cd ctdna-nsclc-survival
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+**Author:** Muhammad Nadeem (Bioinformatics Graduate, GCUF) | **License:** MIT (see `LICENSE`)
