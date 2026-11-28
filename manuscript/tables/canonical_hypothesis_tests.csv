@@ -1,0 +1,5 @@
+Metric,Estimate
+10x5 repeated-CV delta C-index,"+0.0513 (SD 0.0023, range 0.0478-0.0557)"
+Patient-level bootstrap delta C-index (95% CI),+0.0510 (+0.0324 to +0.0705)
+Bootstrap empirical p floor,0.0010 (resolution 1/1001)
+12-month KM-weighted continuous NRI (95% CI),"65.0% (52.1% to 79.3%) | events +39.7%, non-events +25.3%"

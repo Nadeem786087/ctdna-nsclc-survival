@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt}
+\captionsetup{font=small,labelfont=bf}
+
+\title{Incremental prognostic value of baseline plasma ctDNA features over clinical variables for overall survival in advanced non-small cell lung cancer: a cross-validated analysis of a public ctDx Lung cohort}
+\author{Author names and affiliations to be added by the authors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Background.} Detectable circulating tumor DNA (ctDNA) is associated with shorter survival in advanced non-small cell lung cancer (NSCLC) \citep{jee2022}, but its incremental discrimination, calibration and net benefit over routine clinical variables under cross-validation have not been well characterized.\\
+\textbf{Methods.} We analyzed the public cBioPortal release of a prospective ctDx Lung cohort (baseline plasma sample, successful assay; $N=@@N@@$ patients, @@NMSK@@ from MSK and @@NSYD@@ from Sydney; @@DEATHS@@ deaths). Five clinical covariates were compared with the same covariates plus seven ctDNA features (detection, log$_{10}$ maximum variant allele frequency in shedders, and five driver-gene indicators) computed after removing 14 clonal-hematopoiesis-associated genes. Ridge-penalized Cox models were evaluated by 5-fold cross-validation (10 repeats), Uno's C-index, integrated Brier score, Kaplan--Meier-based continuous NRI, out-of-fold decision curves and calibration, and a train-on-MSK, test-on-Sydney hold-out.\\
+\textbf{Results.} Adding ctDNA features raised the cross-validated C-index from @@C1@@ to @@C3@@ (repeated-CV difference @@REPCV@@) and the scaled Brier score from @@SB1@@ to @@SB3@@. In the Sydney hold-out ($n=@@NSYD@@$, @@SYDDEATHS@@ deaths) the paired C-index difference was @@SYDD@@ (95\% CI @@SYDLO@@ to @@SYDHI@@), which does not exclude no improvement.\\
+\textbf{Conclusions.} ctDNA features improve internal cross-validated discrimination modestly and consistently, but the gain was not demonstrated in a small geographic hold-out, survival time is measured from diagnosis without left truncation, and no independent external cohort with draw-date survival was available. The findings are hypothesis-generating and the model is not suitable for individual clinical decisions.
+\end{abstract}
+
+\section{Introduction}
+Plasma ctDNA sequencing is widely used to select targeted therapy in advanced NSCLC. In a prospective international cohort of 1,127 patients, detectable ctDNA was associated with shorter overall survival (hazard ratio 2.05, 95\% CI 1.74--2.42), independent of clinicopathologic features and metabolic tumor volume \citep{jee2022}. Association studies of this kind do not quantify how much a ctDNA-derived marker improves prediction over routine variables. Prediction-model reporting guidance asks for discrimination, calibration and clinical usefulness to be shown with appropriate validation \citep{collins2024}. We therefore asked, using the public data released with that cohort, how much baseline ctDNA features add to clinical variables in cross-validated discrimination, calibration, reclassification and decision-curve net benefit, and whether the gain is visible in a geographically distinct subset.
+
+\section{Methods}
+\subsection{Data source and cohort}
+We used the public cBioPortal release (study \texttt{nsclc\_ctdx\_msk\_2022}) accompanying \citet{jee2022}. That study enrolled adults with stage IV or recurrent NSCLC at Memorial Sloan Kettering (MSK) and a community practice in Sydney; plasma was sequenced with the ctDx Lung targeted panel \citep{jee2022}. For each patient we kept one baseline plasma sample (a small number, fewer than 1\%, were sequenced with MSK-ACCESS) and excluded 17 samples flagged as unsuccessful by the \texttt{SUCCESSFUL\_CTDX\_LUNG} field. Because the age-at-sequencing field is empty in the public file, ``baseline'' was operationalized by ordering samples on sample identifier within patient; we could not verify this against draw dates. Patients with non-positive survival time or missing vital status were excluded. The analysis cohort comprised @@N@@ patients (Table~\ref{tab:cohort}); stage at draw was IV for @@STAGE4@@ patients and missing for @@STAGENA@@ (all Sydney).
+
+\subsection{Outcome and time origin}
+The outcome was overall survival (OS) from the \texttt{OS\_MONTHS} and \texttt{OS\_STATUS} fields. In the source study, survival was measured from diagnosis of stage IV or recurrent NSCLC, with left truncation at cohort entry applied to mitigate immortal-time bias \citep{jee2022}. The public file contains no entry time, so we could not apply delayed entry; we assume the field follows the source definition, which is consistent with a maximum observed time of @@MAXOS@@ months. All results are therefore conditional on survival to cohort entry, and absolute survival probabilities are not survival from the plasma draw.
+
+\subsection{Features}
+\textbf{Clinical:} age (\texttt{AGE\_CURRENT}; observed for @@N@@ minus @@AGEMISS@@ patients and median-imputed otherwise), sex, histology (adenocarcinoma, squamous, other), smoking history, and prior systemic treatment. \textbf{ctDNA:} variants in 14 genes commonly associated with clonal hematopoiesis (\textit{DNMT3A, TET2, ASXL1, PPM1D, JAK2, SF3B1, SRSF2, CBL, GNAS, GNB1, BCOR, BCORL1, U2AF1, ZRSR2}) were removed; \textit{TP53} was retained as a lung cancer driver. ctDNA was defined as detected when at least one remaining somatic variant was present (copy-number changes are not included, unlike the source study's definition). Features were detection status, log$_{10}$ of the maximum variant allele frequency among shedders (set to 0 in non-shedders, so that detection and burden are separable), and indicators for a variant in \textit{TP53, KRAS, EGFR, STK11} or \textit{KEAP1}. We treat the gene-list filter as a pragmatic approximation: the ctDx Lung assay is plasma-only, without matched white-blood-cell sequencing, and the clonal-hematopoiesis terminology we use follows \citet{tell2025}, which standardizes vocabulary rather than prescribing a filter.
+
+\subsection{Models and internal validation}
+Models were Cox proportional hazards models with an L2 penalty (scikit-survival, $\alpha=1.0$) on standardized numeric features and one-hot categorical features; imputation and scaling were fit within training folds only. Three feature sets were compared: clinical, ctDNA-only, and integrated. Folds were stratified jointly by event status and prior treatment. We report the mean fold Harrell C-index (seed 42), the distribution of the paired C-index difference over ten repeated 5-fold runs, Uno's IPCW C-index at 36 months on pooled out-of-fold predictions, time-dependent AUC and integrated Brier score at 6, 12, 18 and 24 months (training-fold censoring weights, with test follow-up administratively censored at the last training censoring time), and the scaled Brier score against a Kaplan--Meier null model. A patient-level bootstrap (1,000 resamples) of the pooled out-of-fold predictions gave a confidence interval for the paired C-index difference; with 1,000 resamples the smallest resolvable empirical $p$ is $1/1001$.
+
+\subsection{Reclassification, calibration and clinical utility}
+Continuous NRI at 12 months used Kaplan--Meier event probabilities within upward- and downward-reclassified groups, which retains patients censored before 12 months \citep{pencina2011}. Decision curves used out-of-fold 12-month mortality predictions and the Kaplan--Meier estimator for censored data \citep{vickers2006,vickers2008}. Calibration was assessed in eight risk groups per horizon by comparing mean predicted mortality with Kaplan--Meier observed mortality, with a slope from linear regression of observed on predicted group means (approximate).
+
+\subsection{Interpretation model and geographic hold-out}
+To obtain interpretable hazard ratios we fit an unpenalized Cox model with raw coding. To probe transportability we trained each model on MSK patients and evaluated it on the Sydney patients (same assay, different institution); the paired C-index difference was bootstrapped (2,000 resamples). Age is missing for all Sydney patients, so it is imputed from the MSK training set in this analysis.
+
+\subsection{Reproducibility and reporting}
+Analyses used Python with scikit-survival, lifelines and scikit-learn; code is available at the repository listed below. We structured reporting around the TRIPOD+AI checklist \citep{collins2024}; items we could not satisfy (notably independent external validation) are discussed under Limitations.
+
+\section{Results}
+\subsection{Cohort}
+Of @@N@@ patients, @@DETN@@ (@@DETPCT@@\%) had detectable ctDNA and @@DEATHS@@ died; the Kaplan--Meier median OS was @@KMMED@@ months (Table~\ref{tab:cohort}). Note that the median of the raw follow-up times (16.6 months in the unfiltered file) is not a survival median because it ignores censoring.
+
+@@T1@@
+
+\subsection{Discrimination and overall accuracy}
+The integrated model outperformed the clinical baseline in cross-validation (Table~\ref{tab:cv}): mean fold C-index @@C3@@ versus @@C1@@, and Uno's C-index at 36 months @@UNO3@@ versus @@UNO1@@. ctDNA features alone reached @@C2@@. The integrated model explained more of the Brier score than the null model (@@SB3@@ versus @@SB1@@ for the clinical model). Across ten repeated 5-fold runs the paired C-index difference was @@REPCV@@, and the patient-level bootstrap gave @@BOOT@@ (Table~\ref{tab:tests}). Out-of-fold median-risk stratification separated survival curves widely (Figure~\ref{fig:km}); because the cut-point is the median of pooled out-of-fold scores, the associated hazard ratio is descriptive rather than a test of independent data.
+
+@@T2@@
+@@T3@@
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.82\textwidth]{figures/fig1_kaplan_meier_stratification.png}
+\caption{Kaplan--Meier curves for patients above or below the median out-of-fold risk of the integrated model (60-month window; numbers at risk shown). Time is as defined by the public \texttt{OS\_MONTHS} field (see Methods and Limitations).}\label{fig:km}
+\end{figure}
+
+\subsection{Reclassification, calibration and net benefit}
+The Kaplan--Meier-based 12-month continuous NRI was @@NRI@@. Out-of-fold calibration slopes were @@SLOPE12@@ at 12 months and @@SLOPE24@@ at 24 months; slopes above 1 indicate predictions that are too conservative at the extremes, as expected from ridge shrinkage (Figure~\ref{fig:dca}B). In the decision curve (Figure~\ref{fig:dca}A) the two models had equal net benefit at a 20\% threshold (@@NBI2@@ versus @@NBC2@@); the integrated model was higher at 30\% (@@NBI3@@ versus @@NBC3@@) and 40\% (@@NBI4@@ versus @@NBC4@@). No decision or treatment is defined for this prognostic model, so net benefit is shown only to compare risk-ranking strategies.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig4_dca_and_calibration.png}
+\caption{(A) Out-of-fold decision curve at 12 months for the integrated and clinical models (Kaplan--Meier-adjusted net benefit). (B) Out-of-fold calibration at 12 and 24 months with Kaplan--Meier 95\% confidence intervals per risk group.}\label{fig:dca}
+\end{figure}
+
+\subsection{Subgroups}
+The gain in out-of-fold C-index was present in patients without prior treatment ($\Delta$C @@SUBTN@@) and with prior treatment ($\Delta$C @@SUBPR@@) and in adenocarcinoma, squamous and ctDNA-positive subsets (Table~\ref{tab:sub}). The subgroup medians differ strongly by prior treatment, which we attribute in part to the time-origin issue described below (Figure~\ref{fig:s1} shows the no-prior-treatment stratification; it reduces but does not remove this bias).
+
+@@T4@@
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{figures/figS1_no_prior_tx_km.png}
+\caption{Out-of-fold risk stratification in patients without prior systemic treatment ($n=711$). Entry times are unavailable, so left-truncation bias is not eliminated.}\label{fig:s1}
+\end{figure}
+
+\subsection{Multivariable hazard ratios}
+In the unpenalized model (Table~\ref{tab:hr}, Figure~\ref{fig:forest}), detectable ctDNA had a hazard ratio of @@HRDET@@, higher maxVAF among shedders @@HRVAF@@ per log$_{10}$ unit, \textit{KEAP1} @@HRKEAP1@@ and \textit{EGFR} @@HREGFR@@. These directions are consistent with the source study's finding that ctDNA detection is independently prognostic \citep{jee2022}, but the models are not identical and the estimates are not directly comparable. Age was uninformative (@@HRAGE@@ per 10 years). Prior systemic treatment had a hazard ratio of @@HRPRIOR@@, which is implausible as a biological effect and consistent with selection by survival to cohort entry.
+
+@@T5@@
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.8\textwidth]{figures/fig3_cox_forest_plot.png}
+\caption{Hazard ratios (95\% CI) from the unpenalized Cox model with raw coding.}\label{fig:forest}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.8\textwidth]{figures/fig2_feature_attribution.png}
+\caption{Ridge-Cox coefficients per standard deviation in the integrated model (log-hazard scale). Positive values increase predicted mortality risk.}\label{fig:coef}
+\end{figure}
+
+\subsection{Geographic hold-out}
+Trained on MSK and tested on Sydney (Table~\ref{tab:holdout}), the integrated model reached a C-index above the clinical model, but the paired difference of @@SYDD@@ had a 95\% confidence interval from @@SYDLO@@ to @@SYDHI@@. With only @@SYDDEATHS@@ events, this hold-out cannot confirm or exclude the internal cross-validation gain.
+
+@@T6@@
+
+\section{Discussion}
+In this public ctDx Lung cohort, baseline ctDNA features added a modest but reproducible increment to clinical variables in internal cross-validation (C-index difference about 0.05 across repeats), with better Brier skill and higher net benefit at moderate-to-high risk thresholds. Detectable ctDNA and higher maxVAF were adversely prognostic in the multivariable model, in line with the direction reported by the source study \citep{jee2022}. What this analysis adds to that work is a prediction-oriented evaluation, not a new biological finding.
+
+Fragmentomic and multimodal cfDNA approaches have also associated cfDNA detection with shorter survival across cancers \citep{moldovan2024}; these are pan-cancer studies of different design, so we make no metric-level comparison. A targeted panel yields no information for patients without detectable variants (@@DETPCT@@\% of this cohort were detected, leaving roughly two-fifths with clinical information only), whereas genome-wide approaches may carry signal in such patients.
+
+\subsection{Limitations}
+\begin{enumerate}
+\item \textbf{Time origin and left truncation.} Survival is measured from diagnosis, and the source analysis applied left truncation at cohort entry \citep{jee2022}. Entry times are not in the public file, so our estimates are subject to immortal-time bias. The prior-treatment hazard ratio below 1 and the long median survival of ctDNA-negative and previously treated patients are consistent with this. Predicted survival probabilities must not be read as survival from sampling.
+\item \textbf{Clonal hematopoiesis.} The ctDx Lung assay has no matched white-blood-cell sequencing, whereas the MSK assays in the source study do \citep{jee2022}. Our 14-gene filter cannot remove clonal-hematopoiesis variants in retained genes such as \textit{TP53}. Clonal hematopoiesis is a major source of plasma variants even in patients with cancer \citep{razavi2019}, although the source study reported that clonal-hematopoiesis mutations were not significantly associated with survival in this cohort \citep{jee2022}.
+\item \textbf{Treatment after sampling is not modeled.} Targeted therapy is a major determinant of survival in this population \citep{jee2022}, and the \textit{EGFR} hazard ratio here likely reflects it. Metabolic tumor volume and extrapulmonary disease are largely missing and were not used.
+\item \textbf{Missing and site-confounded age.} Age is missing for @@AGEMISS@@ patients (all Sydney patients plus a subset of MSK). An age-missingness indicator was strongly associated with mortality in exploratory analyses, indicating that it encodes site or provenance, so it was excluded from all reported models.
+\item \textbf{No independent external validation.} The Sydney hold-out is small, shares the assay and consortium with the development data, and lacks age. Internal cross-validation estimates are optimistic relative to a truly external cohort with draw-date survival.
+\item \textbf{Definition of detection.} Detection is mutation-based and excludes copy-number changes; some patients labeled non-shedders may have copy-number-only signal.
+\item \textbf{Baseline selection.} Baseline samples were selected by identifier order because sequencing age is unavailable.
+\item \textbf{Calibration and model scope.} Calibration slopes above 1 indicate under-dispersed predictions; absolute risks should not be used for individual patients. The model is retrospective, fit once on the full cohort for display, and is not a medical device.
+\end{enumerate}
+
+\subsection{Conclusion}
+Baseline ctDNA features improve internal cross-validated prognostic discrimination in advanced NSCLC by about 0.05 in C-index, but this increment was not confirmed in a small hold-out and is subject to time-origin bias. Prospective or external validation with draw-date survival and entry times is required before any clinical use. This work is for research use only.
+
+\section*{Declarations}
+\textbf{Data availability.} The analyzed data are public on cBioPortal (study \texttt{nsclc\_ctdx\_msk\_2022}) \citep{jee2022}. \textbf{Code availability.} \url{https://github.com/Nadeem786087/ctdna-nsclc-survival}. \textbf{Ethics.} Secondary analysis of de-identified public data. \textbf{Funding, competing interests, author contributions and acknowledgments:} to be completed by the authors.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

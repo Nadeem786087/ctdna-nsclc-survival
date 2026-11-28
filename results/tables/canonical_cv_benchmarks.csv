@@ -1,0 +1,4 @@
+Feature_Set,5Fold_C_Index,Uno_IPCW_C_36m,Mean_tdAUC,IBS,Scaled_Brier_vs_Null
+Tier 1: Clinical Baseline,0.6520 (0.0329),0.635,0.726,0.186,10.5%
+Tier 2: ctDNA Only (7-feature),0.6636 (0.0106),0.6509,0.7233,0.1824,12.2%
+Tier 3: Integrated Clinical + ctDNA,0.7027 (0.0169),0.6858,0.7858,0.17,18.2%

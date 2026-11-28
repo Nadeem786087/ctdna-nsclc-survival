@@ -1,0 +1,7 @@
+Subgroup,N,Deaths,KM_Median_OS_Months,OOF_Clinical_C,OOF_Integrated_C,OOF_Delta_C
+Overall QC-passed cohort,1102,606,27.6,0.6484,0.6996,+0.0511
+No prior treatment,711,377,19.1,0.5727,0.6657,+0.0930
+Prior systemic treatment,391,229,37.2,0.5804,0.6288,+0.0483
+Adenocarcinoma,947,501,30.4,0.6361,0.6922,+0.0561
+Squamous cell carcinoma,72,49,14.8,0.5387,0.6207,+0.0819
+ctDNA-positive only,678,429,19.7,0.6405,0.677,+0.0366

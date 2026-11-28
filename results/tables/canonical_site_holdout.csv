@@ -1,0 +1,4 @@
+Model,Train,Test,C_Index,CI_95
+Clinical baseline,MSK (n=977),"Sydney (n=125, 99 deaths)",0.6582,0.595-0.708
+ctDNA only,MSK (n=977),"Sydney (n=125, 99 deaths)",0.6093,0.551-0.666
+Integrated clinical + ctDNA,MSK (n=977),"Sydney (n=125, 99 deaths)",0.683,0.616-0.737

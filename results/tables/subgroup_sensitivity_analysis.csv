@@ -1,7 +1,0 @@
-Clinical_Subgroup,N_Patients,Deaths_Events,Median_OS_Months,C_Index
-Overall Cohort,1119,613,16.6,0.71
-Histology: Adenocarcinoma,954,507,18.0,0.7003
-Histology: Squamous Cell,72,49,10.3,0.6526
-Treatment: Naive (No Prior Tx),711,377,10.2,0.677
-Treatment: Previously Treated,391,229,27.9,0.6453
-ctDNA-Positive Shedders Only,684,434,12.6,0.6952

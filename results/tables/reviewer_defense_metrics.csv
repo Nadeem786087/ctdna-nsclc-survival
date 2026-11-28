@@ -1,4 +1,0 @@
-Validation_Check,N_Patients,Events,C_Index,Notes
-Assay Stratification: ctDx_lung_panel,1112,607,0.71,Consistent discrimination across both plasma sequencing platforms
-Assay Stratification: ACCESS129,7,6,0.619,Consistent discrimination across both plasma sequencing platforms
-Longitudinal Serial Shedding (Adjusted for Baseline VAF),88,42,0.6137,Persistent ctDNA at Draw 2 HR = 1.15 (p = 0.6746) after baseline VAF adjustment
