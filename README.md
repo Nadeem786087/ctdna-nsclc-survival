@@ -1,220 +1,45 @@
-# Incremental Prognostic Value of Baseline Plasma ctDNA Features Over Clinical Variables for Overall Survival in Advanced NSCLC
+# Plasma ctDNA and overall survival in advanced lung cancer
 
-**Can baseline circulating tumour DNA (ctDNA) provide prognostic information beyond routinely available clinical variables in advanced non-small cell lung cancer (NSCLC)?**
+**Research question.** Among people with advanced non-small cell lung cancer, how much does adding plasma features change the ranking of survival outcomes when follow-up starts at different times?
 
-This project evaluates the incremental prognostic value of baseline plasma ctDNA features when added to a clinical survival model. Using a retrospective analysis of a public cBioPortal cohort, it compares clinical-only, ctDNA-only, and integrated clinical–ctDNA models for overall survival.
+The distinction matters. A patient who joins a cohort six months after diagnosis has already survived those six months. A diagnosis-based model should only include that person in the risk set once they enter observation.
 
-The analysis focuses on model discrimination, time-dependent prediction performance, calibration, risk stratification, decision-curve analysis, and the consistency of incremental performance across validation settings.
+## December 2026 reanalysis
 
-> **Research use only.** This project is an exploratory retrospective research analysis. It is not a medical device, has not been established for prospective clinical use, and must not be used to make individual patient-management or treatment decisions.
+I compared ridge Cox models using clinical variables alone and with seven plasma features. Follow-up uses days since diagnosis of stage IV or recurrent disease. The delayed-entry analysis uses the public cohort-entry event. Blood collection dates have not been independently established. These are retrospective sensitivity analyses, with no individual treatment or screening use.
 
----
+| Analysis | Patients | Five-fold C, clinical → combined | Sydney C, clinical → combined |
+|---|---:|---:|---:|
+| Historical model ignoring entry, including age | 1,102 | 0.652 → 0.703 | 0.658 → 0.683 |
+| Delayed entry, excluding negative entry dates | 927 | 0.553 → 0.643 | 0.479 → 0.571 |
+| Delayed entry, single plasma record only | 701 | 0.560 → 0.646 | 0.480 → 0.579 |
+| Delayed entry, setting negative entry dates to zero | 932 | 0.558 → 0.642 | 0.473 → 0.568 |
+| Time since entry, positive entry dates only | 843 | 0.538 → 0.654 | 0.446 → 0.611 |
 
-## Live application
+**Interpretation.** In the 927-person analysis, training on 831 MSK patients and evaluating 96 Sydney patients gave a C-index difference of +0.092. Its paired 95% percentile interval was +0.028 to +0.156 across 2,000 resamples of Sydney patients, conditioning on the fitted models. Absolute combined discrimination in Sydney remained modest at 0.571. Only 2 of the 96 patients were censored. The differences across rows reflect changes in population, age adjustment, eligible pairs and time origin. They cannot isolate the effect of delayed entry. The same public resource informed the earlier analyses, so independent replication is still needed.
 
-Explore the interactive research application:
+## Cohort and methods
 
-**[Launch the NSCLC ctDNA Survival Risk Explorer](https://ctdna-nsclc-survival.streamlit.app/)**
+- The processed table contains 1,119 patients. Assay QC retained 1,102 patients with 606 deaths. Median entry was 32 days at MSK versus 139 days in Sydney. All 170 records whose exit rounded to their entry day were censored. They had no positive observation interval and were excluded. Five Sydney records with entry before diagnosis were handled in two ways.
+- Exit uses recorded death days where available. Censored exit uses OS_MONTHS multiplied by 30.44 and rounded to days. The risk interval is open at entry and closed at exit. C-index pairs require both patients under observation at the earlier death and strictly different exit times. This is an unweighted, risk-set-restricted measure and can depend on the censoring and entry distributions.
+- Of 1,102 patients, 283 had multiple eligible plasma records across the two queried panels. The single-record sensitivity run reduces ambiguity about ordering but cannot establish collection time. It retains 605 MSK and 96 Sydney patients.
+- Age was unavailable for 247/977 MSK and 125/125 Sydney patients. The updated models omit it. Clinical predictors include smoking, prior treatment, sex and histology. Plasma predictors include detection, log maximum variant allele fraction when detected and indicators for TP53, KRAS, EGFR, STK11 and KEAP1.
+- Scaling, imputation and categorical encoding are fitted on training patients. The ridge penalty is fixed at one. The five folds are stratified by event. The site evaluation is a separate split of overlapping data. The analysis uses cohort entry as a proxy for observation start. Predictor availability by entry and the consequences of informative censoring remain unresolved.
 
-The Streamlit application provides an interactive interface for exploring illustrative clinical and ctDNA feature profiles and examining model-derived survival-risk estimates.
+## Reproduce
 
-The application is intended for research and educational exploration only. Its outputs are not individualised clinical predictions and should not be interpreted as treatment recommendations.
+In a fresh Python 3.12 environment run the following from the repository root.
 
----
-
-## Study overview
-
-| Component | Description |
-|---|---|
-| Disease | Advanced non-small cell lung cancer (NSCLC) |
-| Biomarker domain | Baseline plasma circulating tumour DNA (ctDNA) |
-| Data source | Public cBioPortal `nsclc_ctdx_msk_2022` cohort |
-| Analysis population | 1,102 QC-passed baseline plasma samples |
-| Observed deaths | 606 |
-| Survival endpoint | Overall survival (OS) |
-| Survival-time variable | `OS_MONTHS` |
-| Reported Kaplan–Meier median OS | 27.6 months |
-| Primary modelling framework | Cox proportional hazards survival modelling |
-| Integrated model | Clinical variables + baseline ctDNA features |
-
-**Time-origin clarification:** Overall survival is measured from diagnosis using the cohort's `OS_MONTHS` field. It is not measured from the date of plasma collection, and the analysis does not use left truncation.
-
----
-
-## Model comparison
-
-Three feature sets were evaluated to assess the incremental contribution of baseline ctDNA information.
-
-| Model | Feature set | 5-fold C-index (SD) | Uno IPCW C (36 months) | Mean tdAUC (6–24 months) | IBS | Scaled Brier vs. KM null |
-|---|---|---:|---:|---:|---:|---:|
-| **Tier 1** | Clinical baseline (5 features) | 0.6520 (0.0329) | 0.6350 | 0.7260 | 0.1860 | 10.5% |
-| **Tier 2** | ctDNA only (7 features) | 0.6636 (0.0106) | 0.6509 | 0.7233 | 0.1824 | 12.2% |
-| **Tier 3** | Integrated clinical + ctDNA | **0.7027 (0.0169)** | **0.6858** | **0.7858** | **0.1700** | **18.2%** |
-
-The integrated model achieved the strongest reported performance across the displayed metrics in this analysis. These results describe retrospective model performance and do not establish clinical utility or prospective generalisability.
-
----
-
-## Key findings
-
-### Incremental discrimination
-
-- **Repeated cross-validation:** The integrated model showed a paired C-index gain of **+0.0513** over the clinical baseline across 10 × 5 repeated cross-validation (SD 0.0023; range 0.0478–0.0557).
-- **Patient-level bootstrap:** The estimated C-index gain was **+0.0510** across 1,000 resamples (95% CI: +0.0324 to +0.0705; empirical p = 1/1001).
-- **Treatment-naive subgroup:** In the subgroup of 711 patients, the out-of-fold C-index increased by **+0.0930**, from 0.5727 to 0.6657.
-
-### Reclassification
-
-At 12 months, the reported Kaplan–Meier-weighted continuous net reclassification improvement (NRI) was:
-
-- **Overall continuous NRI:** 65.0% (95% CI: 52.1% to 79.3%).
-- **Events component:** +39.7%.
-- **Non-events component:** +25.3%.
-
-### Geographic hold-out evaluation
-
-A geographic hold-out analysis trained on the MSK cohort (n = 977) and evaluated on the Sydney cohort (n = 125) produced:
-
-| Model | C-index |
-|---|---:|
-| Clinical baseline | 0.6582 |
-| Integrated clinical + ctDNA | 0.6830 |
-| Difference | +0.025 |
-
-The reported difference was **+0.025** (95% CI: −0.024 to +0.074). Because this interval includes zero, the result should be interpreted as an encouraging but statistically uncertain estimate of performance improvement in this hold-out cohort—not conclusive evidence of geographic generalisability.
-
-### Multivariable Cox associations
-
-The reported unpenalized multivariable Cox model identified the following associations:
-
-| Variable | Hazard ratio | p-value |
-|---|---:|---:|
-| ctDNA detected | 2.57 | <0.001 |
-| log10 maxVAF | 1.23 | 0.009 |
-| *KEAP1* | 1.94 | 0.001 |
-| *EGFR* | 0.72 | 0.014 |
-| Squamous histology | 1.75 | <0.001 |
-
-These are observational model associations, not causal effects. Hazard ratios should be interpreted in the context of the cohort, model specification, and covariate coding.
-
----
-
-## Visual results
-
-The repository includes figures illustrating out-of-fold survival stratification and model evaluation.
-
-### Figure 1 — Out-of-fold survival stratification
-
-![Out-of-fold survival stratification](results/figures/fig1_kaplan_meier_stratification.png)
-
-### Figure 2 — Decision-curve analysis and calibration
-
-![Decision-curve analysis and calibration](results/figures/fig4_dca_and_calibration.png)
-
----
-
-## Interactive application
-
-The deployed Streamlit application provides an interactive research interface for exploring model inputs and outputs.
-
-**[Open the live NSCLC ctDNA Survival Risk Explorer](https://ctdna-nsclc-survival.streamlit.app/)**
-
-The application is designed to support exploration of:
-
-- Clinical baseline characteristics.
-- Baseline ctDNA detection and variant-related features.
-- Illustrative input profiles.
-- Model-derived risk estimates and survival curves.
-- Explanatory context for interpreting the model output.
-
-**Important:** The interactive application is a research demonstration. It should not be used to estimate an individual patient's prognosis or guide clinical decisions.
-
----
-
-## Methods and reproducibility
-
-The analysis compares three modelling strategies:
-
-1. **Clinical baseline:** Five clinical features.
-2. **ctDNA-only:** Seven baseline ctDNA features.
-3. **Integrated model:** Clinical and ctDNA features combined.
-
-The interactive application uses a ridge-penalised Cox survival model (`alpha = 1.0`) and the QC-passed cohort defined by `SUCCESSFUL_CTDX_LUNG == TRUE`.
-
-The application code documents the model inputs, preprocessing, and survival-time definition. The performance statistics displayed in the application are reported manuscript values; they are not recomputed by the application at runtime.
-
-For detailed implementation, analysis scripts, supporting materials, and the reporting checklist, see the repository folders and files.
-
----
-
-## Run locally
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Nadeem786087/ctdna-nsclc-survival.git
-cd ctdna-nsclc-survival
+```sh
+python -m pip install -r requirements-entry.txt
+python test_entry.py
+python entry_analysis.py
 ```
 
-### 2. Install dependencies
+[Entry analysis](entry_analysis.py) joins the existing processed CSV with public cBioPortal events and writes [aggregate results](entry_results.json). The script checks patient linkage, endpoint agreement and interval consistency. [Earlier benchmark](results/RESULTS_SUMMARY.md) documents the historical comparison. Older figures, application estimates and manuscript drafts use earlier methods. Do not cite them as delayed-entry results.
 
-```bash
-pip install -r requirements.txt
-```
+## Sources
 
-### 3. Launch the Streamlit application
+[Jee et al., Nature Medicine (2022)](https://doi.org/10.1038/s41591-022-02047-z) • [cBioPortal cohort](https://www.cbioportal.org/study/summary?id=nsclc_ctdx_msk_2022) • [Clinical events](https://www.cbioportal.org/api/studies/nsclc_ctdx_msk_2022/clinical-events). This secondary analysis uses a different question and model specification from the original paper. See [licence](LICENSE) for repository code. Respect the original data terms.
 
-```bash
-streamlit run app.py
-```
-
-The application will be available at the local address displayed in your terminal.
-
----
-
-## Repository structure
-
-```text
-ctdna-nsclc-survival/
-├── data/
-│   └── processed/
-├── literature/
-├── manuscript/
-├── results/
-│   └── figures/
-├── src/
-├── app.py
-├── requirements.txt
-├── TRIPOD_AI_Checklist.md
-├── LICENSE
-└── README.md
-```
-
----
-
-## Limitations and interpretation
-
-This project should be interpreted within the limits of its retrospective design and available cohort data.
-
-- The analysis uses a public observational cohort and does not establish causality.
-- Internal cross-validation does not replace prospective validation.
-- The geographic hold-out estimate has a confidence interval that includes zero.
-- Performance estimates depend on cohort composition, feature definitions, preprocessing, and modelling choices.
-- The reported survival endpoint is measured from diagnosis, not plasma collection.
-- The Streamlit application is an exploratory interface, not a clinically validated prognostic instrument.
-- Further independent validation, calibration assessment, and prospective evaluation would be required before any clinical application could be considered.
-
----
-
-## Author
-
-**Muhammad Nadeem**  
-Bioinformatics Graduate, Government College University Faisalabad (GCUF), Pakistan
-
-- **GitHub:** [Nadeem786087](https://github.com/Nadeem786087)
-- **Project repository:** [ctdna-nsclc-survival](https://github.com/Nadeem786087/ctdna-nsclc-survival)
-- **Live application:** [NSCLC ctDNA Survival Risk Explorer](https://ctdna-nsclc-survival.streamlit.app/)
-
-## License
-
-This project is released under the MIT License. See [`LICENSE`](LICENSE) for details.
+Muhammad Nadeem • Analysis code and documentation revised with AI assistance.

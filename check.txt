@@ -1,0 +1,7 @@
+Before QC 1119 events 613.0
+After QC 1102 events 606.0 {'MSK': 977, 'Sydney': 125}
+Missing age 372
+Clinical mean CV 0.65200 | Sydney 0.65815
+ctDNA mean CV 0.66364 | Sydney 0.60933
+Combined mean CV 0.70269 | Sydney 0.68300
+Sydney paired percentile interval, fixed fitted models [-0.02555836  0.07218642]
