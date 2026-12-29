@@ -1,14 +1,18 @@
-# Incremental Prognostic Value of Baseline Plasma ctDNA Features Over Clinical Variables for Overall Survival in Advanced NSCLC
+# Incremental Prognostic Value of Plasma ctDNA Features Over Clinical Variables for Overall Survival in Advanced NSCLC
 
-**Can baseline circulating tumour DNA (ctDNA) provide prognostic information beyond routinely available clinical variables in advanced non-small cell lung cancer (NSCLC)?**
+**Can circulating tumour DNA (ctDNA) provide prognostic information beyond routinely available clinical variables in advanced non-small cell lung cancer (NSCLC)?**
 
-This project evaluates the incremental prognostic value of baseline plasma ctDNA features when added to a clinical survival model. Using a retrospective analysis of a public cBioPortal cohort, it compares clinical-only, ctDNA-only, and integrated clinical–ctDNA models for overall survival.
+This project evaluates the incremental prognostic value of plasma ctDNA features when added to a clinical survival model. Using a retrospective analysis of a public cBioPortal cohort, it compares clinical-only, ctDNA-only, and integrated clinical–ctDNA models for overall survival.
 
 The analysis focuses on model discrimination, time-dependent prediction performance, calibration, risk stratification, decision-curve analysis, and the consistency of incremental performance across validation settings.
 
 > **Research use only.** This project is an exploratory retrospective research analysis. It is not a medical device, has not been established for prospective clinical use, and must not be used to make individual patient-management or treatment decisions.
 
 ---
+
+## Reproducibility check
+
+The [independent Cox check](results/RESULTS_SUMMARY.md) reproduces discrimination from the processed data. See [main results](check.txt) and [age sensitivity](no_age.txt). Sampling chronology is unresolved. The processed age-at-sequencing field has no numeric values. Verify actual draw dates against the survival time origin before interpreting any sample as baseline.
 
 ## Live application
 
@@ -29,13 +33,13 @@ The application is intended for research and educational exploration only. Its o
 | Disease | Advanced non-small cell lung cancer (NSCLC) |
 | Biomarker domain | Baseline plasma circulating tumour DNA (ctDNA) |
 | Data source | Public cBioPortal `nsclc_ctdx_msk_2022` cohort |
-| Analysis population | 1,102 QC-passed baseline plasma samples |
+| Analysis population | 1,102 QC-passed plasma samples |
 | Observed deaths | 606 |
 | Survival endpoint | Overall survival (OS) |
 | Survival-time variable | `OS_MONTHS` |
 | Reported Kaplan–Meier median OS | 27.6 months |
 | Primary modelling framework | Cox proportional hazards survival modelling |
-| Integrated model | Clinical variables + baseline ctDNA features |
+| Integrated model | Clinical variables + ctDNA features |
 
 **Time-origin clarification:** Overall survival is measured from diagnosis using the cohort's `OS_MONTHS` field. It is not measured from the date of plasma collection, and the analysis does not use left truncation.
 
@@ -43,7 +47,7 @@ The application is intended for research and educational exploration only. Its o
 
 ## Model comparison
 
-Three feature sets were evaluated to assess the incremental contribution of baseline ctDNA information.
+Three feature sets were evaluated to assess the incremental contribution of ctDNA information.
 
 | Model | Feature set | 5-fold C-index (SD) | Uno IPCW C (36 months) | Mean tdAUC (6–24 months) | IBS | Scaled Brier vs. KM null |
 |---|---|---:|---:|---:|---:|---:|
@@ -136,7 +140,7 @@ The application is designed to support exploration of:
 The analysis compares three modelling strategies:
 
 1. **Clinical baseline:** Five clinical features.
-2. **ctDNA-only:** Seven baseline ctDNA features.
+2. **ctDNA-only:** Seven ctDNA features.
 3. **Integrated model:** Clinical and ctDNA features combined.
 
 The interactive application uses a ridge-penalised Cox survival model (`alpha = 1.0`) and the QC-passed cohort defined by `SUCCESSFUL_CTDX_LUNG == TRUE`.
@@ -208,7 +212,7 @@ This project should be interpreted within the limits of its retrospective design
 
 ## Author
 
-**Muhammad Nadeem**  
+**Muhammad Nadeem**
 Bioinformatics Graduate, Government College University Faisalabad (GCUF), Pakistan
 
 - **GitHub:** [Nadeem786087](https://github.com/Nadeem786087)
