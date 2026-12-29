@@ -1,0 +1,99 @@
+{
+  "before_interval_filter": 1102,
+  "negative_entry": 5,
+  "zero_followup": 170,
+  "missing_age": {
+    "MSK": 247,
+    "Sydney": 125
+  },
+  "median_entry_days": {
+    "MSK": 32.0,
+    "Sydney": 139.0
+  },
+  "processed_sha256": "5d17b8be5ed239a71194cfbe3aa91cb88a8863aafd9d1f9574c4a9478eafd3b6",
+  "exclude_negative": {
+    "n": 927,
+    "events": 601,
+    "MSK": 831,
+    "Sydney": 96,
+    "Sydney_events": 94,
+    "clinical": {
+      "cv": 0.5534593770200272,
+      "Sydney": 0.47853915662650603
+    },
+    "combined": {
+      "cv": 0.6426767619864459,
+      "Sydney": 0.5709713855421686
+    },
+    "Sydney_pairs": 2656,
+    "Sydney_delta": 0.09243222891566265,
+    "paired95": [
+      0.027583193245205164,
+      0.15642574605577553
+    ]
+  },
+  "multiple_plasma_records": 283,
+  "single_record": {
+    "n": 701,
+    "events": 472,
+    "MSK": 605,
+    "Sydney": 96,
+    "Sydney_events": 94,
+    "clinical": {
+      "cv": 0.560113249350127,
+      "Sydney": 0.48042168674698793
+    },
+    "combined": {
+      "cv": 0.6461263058352615,
+      "Sydney": 0.5788780120481928
+    },
+    "Sydney_pairs": 2656,
+    "Sydney_delta": 0.09845632530120482,
+    "paired95": [
+      0.03712938647712198,
+      0.1600769498805112
+    ]
+  },
+  "positive_entry_elapsed_clock": {
+    "n": 843,
+    "events": 556,
+    "MSK": 749,
+    "Sydney": 94,
+    "Sydney_events": 92,
+    "clinical": {
+      "cv": 0.5379842261078305,
+      "Sydney": 0.4457013574660634
+    },
+    "combined": {
+      "cv": 0.6535565215388226,
+      "Sydney": 0.6110978804477256
+    },
+    "Sydney_pairs": 4199,
+    "Sydney_delta": 0.1653965229816623,
+    "paired95": [
+      0.08241267823845308,
+      0.24753178794199254
+    ]
+  },
+  "clip_negative": {
+    "n": 932,
+    "events": 606,
+    "MSK": 831,
+    "Sydney": 101,
+    "Sydney_events": 99,
+    "clinical": {
+      "cv": 0.5575008824151979,
+      "Sydney": 0.4732683254875588
+    },
+    "combined": {
+      "cv": 0.6420121698808464,
+      "Sydney": 0.5675857431069267
+    },
+    "Sydney_pairs": 2974,
+    "Sydney_delta": 0.09431741761936785,
+    "paired95": [
+      0.0357319398037384,
+      0.15976657221969764
+    ]
+  }
+}
