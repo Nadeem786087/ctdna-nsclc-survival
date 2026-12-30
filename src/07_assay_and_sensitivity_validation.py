@@ -119,6 +119,7 @@ def fetch_external_metastatic_nsclc(existing_patients: set) -> pd.DataFrame:
     return pd.DataFrame()
 
 def resolve_all_vulnerabilities():
+    raise RuntimeError("Legacy validation is disabled pending redesign and independent data.")
     os.makedirs("results/tables", exist_ok=True)
     df = pd.read_csv("data/processed/msk_nsclc_baseline_ctdna.csv")
     df["AGE"] = pd.to_numeric(df["AGE_AT_SEQ_REPORTED_YEARS"], errors="coerce").fillna(

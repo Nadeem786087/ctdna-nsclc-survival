@@ -49,6 +49,7 @@ def compute_net_benefit(y_true_binary: np.ndarray, pred_risk_prob: np.ndarray, t
     return np.array(net_benefits)
 
 def run_shap_dca_and_external_val():
+    raise RuntimeError("Legacy DCA and cross-endpoint validation need redesign.")
     os.makedirs("results/figures", exist_ok=True)
     os.makedirs("results/tables", exist_ok=True)
 

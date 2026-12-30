@@ -1,5 +1,13 @@
 # Plasma ctDNA and overall survival in advanced lung cancer
 
+## Scientific safeguards (work in progress)
+
+Running `python src/03_preprocess_chip.py` writes `msk_nsclc_ctdna_audit.csv` (gene-list masked) and `msk_nsclc_ctdna_audit_unmasked.csv` for sensitivity comparison, not analysis-ready cohorts. Missing or invalid counts and absent calls remain unknown. The gene mask is not matched-blood CHIP adjudication; draw timing is unverified.
+
+The legacy longitudinal and assay-validation entry points are disabled pending verified timing, appropriate survival design and independent validation. Existing results and the app use the historical processed cohort and have not been recomputed under these safeguards. Legacy DCA/cross-endpoint and bootstrap/NRI entry points are also disabled pending redesign.
+
+Remaining work: obtain collection dates, assay callability and matched-blood evidence; define the time origin and population; refit and independently validate models; reassess censoring, calibration, decision curves and uncertainty. Cohort entry is not a blood-draw date.
+
 **Research question.** Among people with advanced non-small cell lung cancer, how much does adding plasma features change the ranking of survival outcomes when follow-up starts at different times?
 
 The distinction matters. A patient who joins a cohort six months after diagnosis has already survived those six months. A diagnosis-based model should only include that person in the risk set once they enter observation.
@@ -8,13 +16,13 @@ The distinction matters. A patient who joins a cohort six months after diagnosis
 
 I compared ridge Cox models using clinical variables alone and with seven plasma features. Follow-up uses days since diagnosis of stage IV or recurrent disease. The delayed-entry analysis uses the public cohort-entry event. Blood collection dates have not been independently established. These are retrospective sensitivity analyses, with no individual treatment or screening use.
 
-| Analysis | Patients | Five-fold C, clinical → combined | Sydney C, clinical → combined |
-|---|---:|---:|---:|
-| Historical model ignoring entry, including age | 1,102 | 0.652 → 0.703 | 0.658 → 0.683 |
-| Delayed entry, excluding negative entry dates | 927 | 0.553 → 0.643 | 0.479 → 0.571 |
-| Delayed entry, single plasma record only | 701 | 0.560 → 0.646 | 0.480 → 0.579 |
-| Delayed entry, setting negative entry dates to zero | 932 | 0.558 → 0.642 | 0.473 → 0.568 |
-| Time since entry, positive entry dates only | 843 | 0.538 → 0.654 | 0.446 → 0.611 |
+| Analysis                                            | Patients | Five-fold C, clinical → combined | Sydney C, clinical → combined |
+| --------------------------------------------------- | -------: | --------------------------------: | -----------------------------: |
+| Historical model ignoring entry, including age      |    1,102 |                    0.652 → 0.703 |                 0.658 → 0.683 |
+| Delayed entry, excluding negative entry dates       |      927 |                    0.553 → 0.643 |                 0.479 → 0.571 |
+| Delayed entry, single plasma record only            |      701 |                    0.560 → 0.646 |                 0.480 → 0.579 |
+| Delayed entry, setting negative entry dates to zero |      932 |                    0.558 → 0.642 |                 0.473 → 0.568 |
+| Time since entry, positive entry dates only         |      843 |                    0.538 → 0.654 |                 0.446 → 0.611 |
 
 **Interpretation.** In the 927-person analysis, training on 831 MSK patients and evaluating 96 Sydney patients gave a C-index difference of +0.092. Its paired 95% percentile interval was +0.028 to +0.156 across 2,000 resamples of Sydney patients, conditioning on the fitted models. Absolute combined discrimination in Sydney remained modest at 0.571. Only 2 of the 96 patients were censored. The differences across rows reflect changes in population, age adjustment, eligible pairs and time origin. They cannot isolate the effect of delayed entry. The same public resource informed the earlier analyses, so independent replication is still needed.
 

@@ -22,6 +22,7 @@ def build_preprocessor(num_cols: list[str], cat_cols: list[str]):
     return ColumnTransformer(transformers)
 
 def run_formal_statistical_tests():
+    raise RuntimeError("Legacy bootstrap and NRI require a redesigned survival analysis.")
     os.makedirs("results/tables", exist_ok=True)
     df = pd.read_csv("data/processed/msk_nsclc_baseline_ctdna.csv")
     df["AGE"] = pd.to_numeric(df["AGE_AT_SEQ_REPORTED_YEARS"], errors="coerce").fillna(

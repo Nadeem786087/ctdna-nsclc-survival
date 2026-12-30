@@ -25,11 +25,12 @@ def parse_os_status(val) -> float:
     return np.nan
 
 def extract_draw_order(sample_id: str) -> int:
-    # Extract trailing draw number from IDs like MSK-L-003-001A -> 1, MSK-L-003-003 -> 3
+    # Legacy ID-suffix heuristic only; it does not establish collection chronology.
     m = re.search(r"-(\d+)[A-Za-z]?$", str(sample_id))
     return int(m.group(1)) if m else 999
 
 def run_longitudinal_kinetics():
+    raise RuntimeError("Verified draw times and an appropriate time-aware survival design are required.")
     os.makedirs("results/figures", exist_ok=True)
     os.makedirs("results/tables", exist_ok=True)
 

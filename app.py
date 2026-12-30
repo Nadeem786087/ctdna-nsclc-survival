@@ -1,5 +1,5 @@
 ﻿"""
-Research-use-only survival-risk explorer for advanced NSCLC (clinical + baseline plasma ctDNA).
+Research-use-only survival-risk explorer for advanced NSCLC (clinical + plasma ctDNA).
 
 Synchronized with the manuscript model: SUCCESSFUL_CTDX_LUNG == True (N = 1,102; 606 deaths),
 5 clinical covariates (AGE_CURRENT median-imputed, no age-missing indicator) + 7 ctDNA features,
@@ -147,8 +147,8 @@ sb.selectbox("Sex", ["Female", "Male"], key="sex")
 sb.selectbox("Histology", ["Adenocarcinoma", "Squamous Cell Carcinoma", "Other"], key="histology")
 sb.checkbox("Smoking history (current/former)", key="smoking")
 sb.checkbox("Prior systemic treatment", key="prior_tx")
-sb.header("Baseline plasma ctDNA")
-ctdna_pos = sb.checkbox("Detectable somatic ctDNA (after CH-gene filter)", key="ctdna_pos")
+sb.header("Plasma ctDNA (historical model)")
+ctdna_pos = sb.checkbox("Retained call under historical gene mask", key="ctdna_pos")
 off = not ctdna_pos
 sb.number_input("Maximum VAF among retained variants", min_value=0.0, max_value=1.0, step=0.005, format="%.4f",
                 key="max_vaf", disabled=off)
@@ -156,7 +156,7 @@ sb.subheader("Variant in gene")
 cols = sb.columns(2)
 for i, (lab, key) in enumerate([("TP53", "mut_tp53"), ("KRAS", "mut_kras"), ("EGFR", "mut_egfr"), ("STK11", "mut_stk11"), ("KEAP1", "mut_keap1")]):
     cols[i % 2].checkbox(lab, key=key, disabled=off)
-if off: sb.caption("ctDNA-negative: VAF and gene flags are fixed at 0, as in the training data.")
+if off: sb.caption("Unchecked is encoded as zero by the historical model; it does not prove an assay-negative result.")
 sb.caption("Mutation count, clonal ratio and PIK3CA/MET/ERBB2 flags are not model inputs.")
 
 # --------------------------------------------------------------------------- prediction
@@ -182,7 +182,8 @@ below = np.where(S_pat <= 0.5)[0]
 med_surv = float(grid[below[0]]) if len(below) else None
 
 # --------------------------------------------------------------------------- header
-st.title("Advanced NSCLC: clinical + baseline ctDNA survival-risk explorer")
+st.title("Advanced NSCLC: clinical + plasma ctDNA survival-risk explorer")
+st.warning("Historical exploratory model: draw timing is unverified, gene masking is not CHIP adjudication, and absent or invalid counts were historically encoded as zero. The model and metrics have not been refit under the new safeguards. Not for clinical decisions.")
 st.caption("Ridge-penalized Cox model on the public ctDx Lung cohort (MSK + Sydney). Companion to the manuscript; see the Validation tab.")
 st.markdown('<div class="disclaimer"><b>Research use only: not for clinical decision-making.</b> Retrospective model with internal '
             'cross-validation only; the gain from ctDNA features was not confirmed in a small geographic hold-out; no independent external validation.</div>',
