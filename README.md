@@ -156,3 +156,14 @@ Scope covers discrimination from the processed table. The check does not recreat
 Run `python check_cox.py data/processed/msk_nsclc_baseline_ctdna.csv --without-age`. The original clinical specification uses AGE_CURRENT, missing after numeric conversion for 372 of 1,102 patients. Excluding it left a mean C-index difference of 0.0496 in five-fold evaluation, compared with 0.0507 originally. The Sydney values were unchanged to five decimal places. This check cannot establish that age or other variables were recorded before follow-up.
 
 The processed table contains 613 events before QC and 606 after QC. The earlier summary reported 618 and is retained in Git history only.
+
+
+## Project file guide
+
+- `src/` contains acquisition, preprocessing, modeling and validation scripts. `data/` holds source and processed data; `results/` holds figures, tables and recorded outputs.
+- `app.py` is a research-only Streamlit explorer, not a clinical decision tool.
+- `check_cox.py` independently checks ridge Cox discrimination. The two `results/cox_*.txt` files record its check outputs.
+- `entry_analysis.py` assesses cohort-entry sensitivity; `entry_results.json` records its output. Cohort entry is not a verified plasma draw date.
+- `test_entry.py` is a synthetic sanity check for delayed-entry risk sets, not a validation of specimen timing.
+- `src/01_fetch_literature.py` is a literature-discovery aid; `literature/` holds its materials.
+- `manuscript/` contains a draft and supporting generation files, retained as research documentation rather than a publication plan.
