@@ -46,6 +46,16 @@ python entry_analysis.py
 
 [Entry analysis](entry_analysis.py) joins the existing processed CSV with public cBioPortal events and writes [aggregate results](entry_results.json). The script checks patient linkage, endpoint agreement and interval consistency. [Earlier benchmark](results/RESULTS_SUMMARY.md) documents the historical comparison. Older figures, application estimates and manuscript drafts use earlier methods. Do not cite them as delayed-entry results.
 
+## Data availability investigation (2026-12-30)
+
+**Timing.** Jee et al. used the first ctDx Lung test and left-truncated survival at cohort entry. Public cBioPortal timeline events include cohort entry, which this repository uses for a sensitivity analysis; they have not been verified as specimen draw times. A specimen-ID-to-draw-time mapping is still needed before selecting an earliest draw or asserting baseline status.
+
+**Callability.** cBioPortal exposes a Successful ctDx Lung patient flag and sample gene-panel labels; the paper excluded 24 failed tests from its ctDNA prognostic analysis. Success and panel membership do not establish locus-level callability, so an absent call remains unknown without sample-level coverage and QC evidence.
+
+**Matched blood.** The study describes ctDx Lung as plasma-only and benchmarked germline filters against time-matched WBC-filtered MSK-IMPACT or MSK-ACCESS in 555 ctDx samples. This subset benchmark does not establish matched-blood CHIP adjudication for every project variant. The gene-only mask is a sensitivity, not a CHIP call.
+
+**Next evidence needed.** Obtain linked specimen draw times relative to diagnosis and treatment, per-sample target coverage and QC, and matched WBC variant-level evidence where available. The paper states that raw MSK-IMPACT/MSK-ACCESS data are protected; MSK researchers with appropriate IRB permission may request them from the Center for Molecular Oncology. Availability of other metadata requires confirmation with the study team. No new patient-level evidence was obtained here.
+
 ## Sources
 
 [Jee et al., Nature Medicine (2022)](https://doi.org/10.1038/s41591-022-02047-z) • [cBioPortal cohort](https://www.cbioportal.org/study/summary?id=nsclc_ctdx_msk_2022) • [Clinical events](https://www.cbioportal.org/api/studies/nsclc_ctdx_msk_2022/clinical-events). This secondary analysis uses a different question and model specification from the original paper. See [licence](LICENSE) for repository code. Respect the original data terms.
