@@ -97,7 +97,7 @@ def train_reference_model():
     t_u = np.asarray(model.unique_times_, dtype=float)
     grid = np.linspace(0.0, min(60.0, float(t_u.max())), 301)
     S_all = model.predict_survival_function(X, return_array=True)
-    mean_curve = lambda m: np.interp(grid, np.r_[0.0, t_u], np.r_[1.0, S_all[m].mean(axis=0)])
+    mean_curve = lambda m: np.r_[1.0, S_all[m].mean(axis=0)][np.searchsorted(t_u, grid, side="right")]
     hi = risk >= med
     try:
         from lifelines import KaplanMeierFitter
@@ -105,7 +105,7 @@ def train_reference_model():
     except Exception:
         km_med = float("nan")
     return {"prep": prep, "model": model, "median_risk": med, "cohort_risk": np.sort(risk), "t_u": t_u, "grid": grid,
-            "curves": {"all": mean_curve(np.ones(len(risk), bool)), "low": mean_curve(~hi), "high": mean_curve(hi)},
+            "mean_raw": S_all.mean(axis=0), "curves": {"all": mean_curve(np.ones(len(risk), bool)), "low": mean_curve(~hi), "high": mean_curve(hi)},
             "x_mean": X.mean(axis=0), "names": [pretty_feature(n) for n in prep.get_feature_names_out()],
             "n": len(df), "events": int(ev.sum()), "km_median": km_med, "age_median": float(df["AGE"].median()),
             "age_missing": int(df["AGE"].isna().sum())}
@@ -118,6 +118,7 @@ prep, model, grid, curves = REF["prep"], REF["model"], REF["grid"], REF["curves"
 DEFAULTS = {"age": 64, "age_unknown": False, "sex": "Female", "histology": "Adenocarcinoma", "smoking": True, "prior_tx": False,
             "ctdna_pos": True, "max_vaf": 0.045, "mut_tp53": False, "mut_kras": False, "mut_egfr": False,
             "mut_stk11": False, "mut_keap1": False}
+DEFAULTS.update({"smoking_unknown": False, "prior_unknown": False})
 PRESETS = {
     "Case A: high-burden shedder": {**DEFAULTS, "age": 68, "sex": "Male", "histology": "Squamous Cell Carcinoma",
                                     "max_vaf": 0.142, "mut_tp53": True, "mut_keap1": True},
@@ -139,19 +140,22 @@ sb = st.sidebar
 sb.header("One-click case preset")
 sb.selectbox("Load an example profile", [CUSTOM] + list(PRESETS), key="preset", on_change=apply_preset,
              help="Illustrative profiles for exploring the model; not real patients.")
+if st.session_state.get("preset") in PRESETS and any(st.session_state.get(k) != v for k, v in PRESETS[st.session_state["preset"]].items()): sb.caption("Example modified; selector shows the last loaded preset.")
 sb.header("Clinical profile")
 age_unknown = sb.checkbox("Age unknown (use cohort median)", key="age_unknown",
                           help="Age is median-imputed in the training data when missing, so this matches the model.")
 sb.slider("Age (years; model uses current age)", 25, 90, key="age", disabled=age_unknown)
-sb.selectbox("Sex", ["Female", "Male"], key="sex")
-sb.selectbox("Histology", ["Adenocarcinoma", "Squamous Cell Carcinoma", "Other"], key="histology")
-sb.checkbox("Smoking history (current/former)", key="smoking")
-sb.checkbox("Prior systemic treatment", key="prior_tx")
+sb.selectbox("Sex", ["Female", "Male", "Unknown"], key="sex", help="Unknown matches the training category for missing sex.")
+sb.selectbox("Histology", ["Adenocarcinoma", "Squamous Cell Carcinoma", "Other"], key="histology", help="Other is a model category, not a specific subtype. Missing histology was also mapped to Other in the historical fit.")
+smoking_unknown = sb.checkbox("Smoking history unknown (use cohort median)", key="smoking_unknown")
+sb.checkbox("Smoking history (current/former)", key="smoking", disabled=smoking_unknown)
+prior_unknown = sb.checkbox("Prior systemic treatment unknown (use cohort median)", key="prior_unknown")
+sb.checkbox("Prior systemic treatment", key="prior_tx", disabled=prior_unknown)
+sb.caption("Unchecked means No unless marked unknown. Unknown smoking and prior treatment are median-imputed, with no missingness indicator.")
 sb.header("Plasma ctDNA (historical model)")
 ctdna_pos = sb.checkbox("Retained call under historical gene mask", key="ctdna_pos")
 off = not ctdna_pos
-sb.number_input("Maximum VAF among retained variants", min_value=0.0, max_value=1.0, step=0.005, format="%.4f",
-                key="max_vaf", disabled=off)
+sb.number_input("Maximum VAF among retained variants (fraction 0-1)", min_value=0.0, max_value=1.0, step=0.005, format="%.4f", help="0.01 means 1%; enter a fraction, not a percentage.", key="max_vaf", disabled=off)
 sb.subheader("Variant in gene")
 cols = sb.columns(2)
 for i, (lab, key) in enumerate([("TP53", "mut_tp53"), ("KRAS", "mut_kras"), ("EGFR", "mut_egfr"), ("STK11", "mut_stk11"), ("KEAP1", "mut_keap1")]):
@@ -162,11 +166,12 @@ sb.caption("Mutation count, clonal ratio and PIK3CA/MET/ERBB2 flags are not mode
 # --------------------------------------------------------------------------- prediction
 ss = st.session_state
 vaf = float(ss["max_vaf"]) if ctdna_pos else 0.0
+if ctdna_pos and vaf <= 0: st.error("Enter a positive VAF fraction for a retained call, or uncheck the call. The explorer does not score a retained call with zero VAF."); st.stop()
 detected = bool(ctdna_pos and vaf > 0)
 flag = lambda k: int(bool(ss[k])) if detected else 0
 patient = pd.DataFrame([{
     "AGE": np.nan if ss["age_unknown"] else float(ss["age"]),
-    "SMOKING_BINARY": 1.0 if ss["smoking"] else 0.0, "PRIOR_TX_BINARY": 1.0 if ss["prior_tx"] else 0.0,
+    "SMOKING_BINARY": np.nan if ss["smoking_unknown"] else (1.0 if ss["smoking"] else 0.0), "PRIOR_TX_BINARY": np.nan if ss["prior_unknown"] else (1.0 if ss["prior_tx"] else 0.0),
     "SEX": ss["sex"], "HISTOLOGY": ss["histology"],
     "ctdna_detected": int(detected), "log10_max_vaf_pos": float(np.log10(max(vaf, 1e-4))) if detected else 0.0,
     "mut_TP53": flag("mut_tp53"), "mut_KRAS": flag("mut_kras"), "mut_EGFR": flag("mut_egfr"),
@@ -174,12 +179,12 @@ patient = pd.DataFrame([{
 X_pat = prep.transform(patient)
 risk = float(model.predict(X_pat)[0])
 S_raw = model.predict_survival_function(X_pat, return_array=True)[0]
-S_pat = np.interp(grid, np.r_[0.0, REF["t_u"]], np.r_[1.0, S_raw])
-at = lambda curve, t: float(np.interp(t, grid, curve))
+S_pat = np.r_[1.0, S_raw][np.searchsorted(REF["t_u"], grid, side="right")]
+at = lambda curve, t: float(np.r_[1.0, curve][np.searchsorted(REF["t_u"], t, side="right")])
 is_high = risk >= REF["median_risk"]
 pct = float((REF["cohort_risk"] < risk).mean() * 100.0)
-below = np.where(S_pat <= 0.5)[0]
-med_surv = float(grid[below[0]]) if len(below) else None
+below = np.where((S_raw <= 0.5) & (REF["t_u"] <= grid[-1]))[0]
+med_surv = float(REF["t_u"][below[0]]) if len(below) else None
 
 # --------------------------------------------------------------------------- header
 st.title("Advanced NSCLC: clinical + plasma ctDNA survival-risk explorer")
@@ -188,11 +193,7 @@ st.caption("Ridge-penalized Cox model on the public ctDx Lung cohort (MSK + Sydn
 st.markdown('<div class="disclaimer"><b>Research use only: not for clinical decision-making.</b> Retrospective model with internal '
             'cross-validation only; the gain from ctDNA features was not confirmed in a small geographic hold-out; no independent external validation.</div>',
             unsafe_allow_html=True)
-st.markdown('<div class="timebox"><b>Time origin.</b> Survival time follows the public <code>OS_MONTHS</code> field: time from <b>diagnosis</b> of stage IV or '
-            'recurrent NSCLC, with <b>no left truncation</b> at cohort entry (entry times are not in the public data). Every probability below is therefore '
-            '<b>not survival from the plasma draw</b> and is conditional on having survived to cohort entry. Curves are in-sample, and out-of-fold calibration '
-            f'slopes were {MS["slope12"]:.2f} (12 mo) and {MS["slope24"]:.2f} (24 mo), i.e. predictions are too conservative at the extremes.</div>',
-            unsafe_allow_html=True)
+st.markdown(f'<div class="timebox"><b>Time origin.</b> The historical model uses OS_MONTHS from diagnosis of stage IV or recurrent NSCLC and does not use left truncation. A public cohort-entry event was used in sensitivity analyses, but it is not a verified plasma-draw date. The entry-selected cohort and unknown draw timing may bias these in-sample curves. They are not survival from the plasma draw or an individualized conditional survival calculation from entry. Out-of-fold calibration slopes were {MS["slope12"]:.2f} (12 mo) and {MS["slope24"]:.2f} (24 mo).</div>', unsafe_allow_html=True)
 if (REF["n"], REF["events"]) != (MS["n"], MS["events"]) or abs(REF["km_median"] - MS["km_median"]) > 0.15:
     st.error(f"Loaded data (N={REF['n']}, deaths={REF['events']}, KM median={REF['km_median']:.1f}) differ from the manuscript cohort "
              f"(N={MS['n']}, deaths={MS['events']}, KM median={MS['km_median']}). Check the CSV before using this app.")
@@ -205,7 +206,7 @@ def kpi(label, value, sub, color, note="", top=BLUE):
 
 
 def landmark(m):
-    p, c = at(S_pat, m), at(curves["all"], m)
+    p, c = at(S_raw, m), at(REF["mean_raw"], m)
     d = (p - c) * 100
     return kpi(f"{m}-month survival from diagnosis", f"{p*100:.1f}%", f"{'â–²' if d >= 0 else 'â–¼'} {d:+.1f} pts vs cohort",
                TEAL if d >= 0 else CRIMSON, f"Cohort mean {c*100:.1f}% (in-sample)")
@@ -217,8 +218,7 @@ k[0].markdown(kpi("Risk stratum", "High" if is_high else "Low", f"{ordinal(pct)}
                   "vs. cohort median linear predictor", top=tier), unsafe_allow_html=True)
 for col, m in zip(k[1:], (6, 12, 24)): col.markdown(landmark(m), unsafe_allow_html=True)
 st.write("")
-if ss["ctdna_pos"] and vaf == 0:
-    st.warning("ctDNA is marked detectable but maxVAF = 0; the profile is scored as ctDNA-negative.")
+st.caption("Risk stratum uses unrounded model risk relative to the cohort median; the percentile is rounded.")
 
 tab1, tab2, tab3 = st.tabs(["Survival trajectory", "Log-hazard contributions", "Validation & methods"])
 
@@ -231,9 +231,9 @@ with tab1:
     ax.plot(grid, curves["high"], "--", color=CRIMSON, lw=1.9, alpha=0.85, label="Cohort high-risk stratum (mean predicted)")
     ax.plot(grid, curves["all"], ":", color=GREY, lw=1.3, label="Cohort overall (mean predicted)")
     ax.axhline(0.5, color="#94A3B8", lw=0.8, ls=":")
-    ax.plot(grid, S_pat, color=col, lw=3.4, label="Entered profile (predicted)", zorder=4)
+    ax.step(np.r_[0.0, REF["t_u"]], np.r_[1.0, S_raw], where="post", color=col, lw=3.4, label="Entered profile (predicted)", zorder=4)
     for m in (6, 12, 24):
-        y = at(S_pat, m)
+        y = at(S_raw, m)
         ax.scatter([m], [y], s=90, color=col, edgecolor="white", linewidth=1.5, zorder=6)
         ax.annotate(f"{m} mo\n{y*100:.1f}%", (m, y), xytext=(10, 12), textcoords="offset points", fontsize=9, fontweight="bold",
                     color=NAVY, bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CBD5E1"), zorder=7)
@@ -251,7 +251,7 @@ with tab1:
     st.markdown(f'<div class="card">Estimated median survival from diagnosis for this profile: <b>{mt}</b>. Cohort Kaplan-Meier median OS: '
                 f'<b>{REF["km_median"]:.1f} months</b>. Reference strata are mean predicted curves of cohort patients below / at-or-above the median '
                 f'model risk.</div>', unsafe_allow_html=True)
-
+    st.caption("The entered profile uses the fitted step function. Reference mean curves are sampled on a grid and connected for display.")
 # --------------------------------------------------------------------------- tab 2
 with tab2:
     coefs = np.asarray(model.coef_, float)
@@ -259,6 +259,8 @@ with tab2:
     names, total = REF["names"], float(phi.sum())
     order = np.argsort(np.abs(phi))
     vals, labs = phi[order], [names[i] for i in order]
+    coded = {"ctDNA detected": int(detected), "TP53 variant": flag("mut_tp53"), "KRAS variant": flag("mut_kras"), "EGFR variant": flag("mut_egfr"), "STK11 variant": flag("mut_stk11"), "KEAP1 variant": flag("mut_keap1"), "Smoking history": "imputed" if ss["smoking_unknown"] else int(ss["smoking"]), "Prior systemic therapy": "imputed" if ss["prior_unknown"] else int(ss["prior_tx"])}
+    labs = [f"{n} [coded {coded[n]}]" if n in coded else f"{n} [coded {int(n[5:] == ss['sex'])}]" if n.startswith("Sex: ") else f"{n} [coded {int(n[11:] == ss['histology'])}]" if n.startswith("Histology: ") else n for n in labs]
     fig2, ax2 = plt.subplots(figsize=(10, 0.42 * len(vals) + 2.0), dpi=150)
     bars = ax2.barh(labs, vals, color=[CRIMSON if v > 0 else COBALT for v in vals], height=0.68, edgecolor="white")
     ax2.axvline(0, color=NAVY, lw=1.1)
@@ -277,6 +279,7 @@ with tab2:
                 'Values are exact for a linear predictor on the standardized design matrix of the ridge-penalized model. Several ctDNA features are correlated '
                 '(detection, VAF, gene flags), so individual bars should be read as model contributions, not independent causal effects.</div>',
                 unsafe_allow_html=True)
+    st.caption("Labels show model coding before centering: 1 = selected/yes, 0 = not selected/no, and imputed = unknown. A coded 0 can have a nonzero bar because contributions are centered on cohort means. A gene coded 0 is scored as zero; it does not necessarily mean it tested negative.")
     with st.expander("Full coefficient table"):
         tab = pd.DataFrame({"Feature": names, "Ridge-Cox coefficient (per SD / indicator)": np.round(coefs, 4), "Contribution (log-hazard)": np.round(phi, 4)})
         st.dataframe(tab.sort_values("Contribution (log-hazard)", key=np.abs, ascending=False).reset_index(drop=True), width="stretch", hide_index=True)
@@ -298,15 +301,13 @@ with tab3:
                 'not confirmed externally. Age is missing for all Sydney patients.</div>', unsafe_allow_html=True)
     st.subheader("Model")
     st.markdown("""
-- **Cohort:** public cBioPortal release (`nsclc_ctdx_msk_2022`), baseline ctDx Lung plasma sample, `SUCCESSFUL_CTDX_LUNG == True`.
+- **Cohort:** public cBioPortal release (`nsclc_ctdx_msk_2022`), selected ctDx Lung plasma sample with unverified timing, `SUCCESSFUL_CTDX_LUNG == True`.
 - **Clinical inputs:** age (`AGE_CURRENT`, median-imputed when missing; no missing indicator), sex, histology, smoking history, prior systemic treatment.
 - **ctDNA inputs (7):** detection, log10 maxVAF in shedders (0 otherwise), and variant flags for TP53, KRAS, EGFR, STK11, KEAP1, after removing 14 CH-associated genes.
 - **Model:** ridge-penalized Cox (`CoxPHSurvivalAnalysis`, alpha = 1.0); standardized numerics, one-hot categoricals; fit once on the full cohort for this display.
 - **Risk stratum:** high if the linear predictor is at or above the cohort median; percentile is the rank within the cohort.
 """)
-    st.markdown("**Limitations.** Time origin is diagnosis without left truncation; no matched white-blood-cell sequencing (clonal-hematopoiesis variants in retained "
-                "genes such as TP53 cannot be removed); treatment after sampling is not modeled; no independent external validation; the prior-treatment effect is a "
-                "selection artifact. Full list in the manuscript.")
+    st.markdown("**Limitations.** The historical model uses diagnosis-origin time without left truncation and unverified plasma timing. Without matched white-blood-cell sequencing, clonal-hematopoiesis variants in retained genes such as TP53 cannot be adjudicated. Treatment after sampling is not modeled. There is no independent external validation. The prior-treatment association may reflect selection, timing, or confounding; it does not establish a treatment effect.")
     st.markdown(f"**Code and manuscript materials:** [{GITHUB_URL}]({GITHUB_URL})")
 
 st.markdown('<div style="text-align:center;color:#94A3B8;font-size:.78rem;margin-top:1.2rem">Research use only. Not a medical device.</div>',
